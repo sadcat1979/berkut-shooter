@@ -135,3 +135,13 @@ godot --path . res://tests/smoke.tscn -- quick
   заголовков `COOP/COEP` — достаточно любого статического хостинга.
 * Если нужен потоковый (быстрый) вариант — поменяйте `variant/thread_support` на `true`
   и хостите с `Cross-Origin-Opener-Policy: same-origin` + `Cross-Origin-Embedder-Policy: require-corp`.
+
+## Лицензия
+
+Код и ресурсы игры распространяются по лицензии **MIT** — см. [LICENSE](LICENSE).
+Делайте что угодно: используйте, изменяйте, распространяйте, продавайте; достаточно сохранить
+текст лицензии и уведомление об авторстве.
+
+Шрифты **Russo One** и **Play** распространяются по лицензии SIL Open Font License 1.1 —
+тексты лежат в `assets/fonts/RussoOne-OFL.txt` и `assets/fonts/Play-OFL.txt`.
+
