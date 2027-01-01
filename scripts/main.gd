@@ -54,6 +54,7 @@ func _ready() -> void:
 
 	Audio.play_music("music")
 	hud.visible = false
+	overlay.set_hud_buttons(false)
 	overlay.show_menu()
 	state = State.MENU
 
@@ -119,6 +120,21 @@ func _connect_overlay() -> void:
 	overlay.restart_requested.connect(_start_run)
 	overlay.menu_requested.connect(_go_to_menu)
 	overlay.fullscreen_requested.connect(_toggle_fullscreen)
+	overlay.pause_requested.connect(_on_pause_button)
+	overlay.mute_requested.connect(_on_mute_button)
+
+
+## On-screen pause button (touch screens and the web build have no ESC key).
+func _on_pause_button() -> void:
+	if state == State.PLAYING:
+		_pause()
+	elif state == State.PAUSED:
+		_resume()
+
+
+func _on_mute_button() -> void:
+	Audio.toggle_mute()
+	overlay.refresh_mute_label()
 
 
 # --------------------------------------------------------------------------
@@ -192,6 +208,7 @@ func _go_to_menu() -> void:
 	hud.clear_all()
 	hud.visible = false
 	Audio.play_music("music")
+	overlay.set_hud_buttons(false)
 	overlay.show_menu()
 
 
@@ -235,6 +252,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("mute"):
 		Audio.toggle_mute()
+		overlay.refresh_mute_label()
 	elif event.is_action_pressed("toggle_fullscreen"):
 		_toggle_fullscreen()
 	elif event.is_action_pressed("confirm"):

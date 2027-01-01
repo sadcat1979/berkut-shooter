@@ -138,6 +138,9 @@ func paint(root: Control) -> void:
 		root.draw_string(Palette.font_body(), Vector2(422, 930), "MUTE", HORIZONTAL_ALIGNMENT_RIGHT, 100, 14, Palette.alpha(Palette.RED, 0.9))
 
 
+# --- Public API ---
+
+
 func _paint_boss(root: Control) -> void:
 	var a := _boss_alpha
 	var w := 470.0

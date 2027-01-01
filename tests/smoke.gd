@@ -49,7 +49,9 @@ func _has_display() -> bool:
 
 
 func _wait(seconds: float) -> void:
-	await get_tree().create_timer(seconds, false, false, true).timeout
+	# process_always=true: the timer must also fire while the tree is paused
+	# (the pause-button test waits after pausing the game).
+	await get_tree().create_timer(seconds, true, false, true).timeout
 
 
 # --------------------------------------------------------------------------
@@ -195,11 +197,54 @@ func _run_quick() -> void:
 	await _wait(0.2)
 	lines.append("touch: after release held=%s" % main.player._touch_fire)
 
+	# On-screen pause / mute buttons (the web build has no ESC key).
+	_shot("02c_hud_buttons")
+	lines.append("hud buttons during play: pause=%s mute=%s state=%d" % [
+		main.overlay._pause_btn.visible, main.overlay._mute_btn.visible, main.state])
+	lines.append("pause btn rect: %s" % main.overlay._pause_btn.get_global_rect())
+	lines.append("mute btn rect: %s" % main.overlay._mute_btn.get_global_rect())
+	var mute_before: bool = Audio.muted
+	main.overlay._mute_btn.pressed.emit()
+	await _wait(0.1)
+	lines.append("mute button: %s -> %s glyph=%s" % [mute_before, Audio.muted, main.overlay._mute_btn.text])
+	main.overlay._mute_btn.pressed.emit()
+	await _wait(0.1)
+
+	main.overlay._pause_btn.pressed.emit()
+	await _wait(0.2)
+	lines.append("pause button: state=%d paused=%s overlay=%s hud_buttons=%s" % [
+		main.state, get_tree().paused, main.overlay.is_screen_visible(), main.overlay._pause_btn.visible])
+	_shot("02d_pause")
+
+	# From the pause screen the "В меню" button must return to the title screen.
+	var menu_btn: Button = null
+	for c in main.overlay._box.get_children():
+		if c is Button and (c as Button).text == "В меню":
+			menu_btn = c as Button
+	if menu_btn != null:
+		menu_btn.pressed.emit()
+	else:
+		lines.append("ERROR: menu button not found on pause screen")
+	await _wait(0.3)
+	lines.append("menu button: state=%d paused=%s overlay=%s hud_buttons=%s" % [
+		main.state, get_tree().paused, main.overlay.is_screen_visible(), main.overlay._pause_btn.visible])
+
+	# And the pause button must work again in a fresh run.
+	main.overlay.start_requested.emit()
+	await _wait(0.3)
+	main.overlay._pause_btn.pressed.emit()
+	await _wait(0.2)
+	lines.append("pause in new run: state=%d paused=%s" % [main.state, get_tree().paused])
+	main.overlay._pause_btn.pressed.emit()
+	await _wait(0.2)
+	lines.append("resume in new run: state=%d paused=%s" % [main.state, get_tree().paused])
+
 	# Boss
 	var b := BossShip.new()
 	main.enemy_parent.add_child(b)
 	main._on_boss_arrived(b)
 	await _wait(2.6)
+	lines.append("boss check: valid=%s state=%d paused=%s" % [is_instance_valid(b), main.state, get_tree().paused])
 	_shot("03_boss")
 	lines.append("boss hp=%.0f phase=%d satellites=%d" % [b.hp, b.phase, b.satellites.size()])
 
